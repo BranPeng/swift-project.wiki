@@ -314,6 +314,8 @@ var a2 = Apple<Double>(info:5.6)
 ```
 
 **从泛型类派生出子类**
+```
 class A:Apple<T>
 {
 }
+```
