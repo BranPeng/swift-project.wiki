@@ -257,3 +257,63 @@ if allItemsMatch(stackOfStrings, arrayOfStrings) {
 
 //结果是：All items match.
 ```
+
+### 定义泛型类型
+
+```
+struct Rect<T>
+{
+    var x:T
+
+    var y:T
+
+    var width:T
+
+    var height:T
+
+    // 计算属性
+    var position:(T,T)
+    {
+        return (self.x,self.y)
+    }
+}
+```
+
+使用
+
+```
+let rect = Rect<Double>(x:1.2,y3.4,width:8.5,height:7.8)
+
+let (x,y) = rect.position
+
+println("\(x),\(y)")
+
+let rect2 = Rect<Int>(x:3,y:6,width:10,height:30)
+
+let(x,y) = rect.postion
+```
+
+```
+class Apple<T>
+{
+    var info:T
+
+    init(info:T)
+    {
+       self.info = info
+    }
+}
+```
+使用
+```
+var a1= Apple<String>(info:"苹果")
+
+println(a1.info)
+
+var a2 = Apple<Double>(info:5.6)
+```
+
+**从泛型类派生出子类**
+class A:Apple<T>
+{
+}
