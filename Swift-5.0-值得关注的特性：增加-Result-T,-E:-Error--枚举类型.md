@@ -134,3 +134,22 @@ let value = try? intResult.get()
 ```
 
 ### 可抛出异常的闭包初始化器
+
+很多时候获取返回值的闭包中可能会发生异常代表获取失败的错误，基于这个场景 Swift 提供了一个可抛出异常的闭包初始化器：
+```
+enum CustomError: Error, Equatable {
+    case inputNotValid
+}
+
+let fetchInt = { () -> Int in
+    if true {
+        return 4
+    } else {
+        throw CustomError.inputNotValid
+    }
+}
+
+let result: Result<Int, Error> = Result { try fetchInt() }
+```
+
+需要提醒是通过这种方式声明的 `Result` 的 error 类型只能是 `Error`，不能指定特定的 `Error`。
