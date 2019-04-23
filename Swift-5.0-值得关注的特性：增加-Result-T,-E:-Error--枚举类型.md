@@ -1,7 +1,7 @@
-```
+
 [HackingSwift: What’s new in Swift 5.0](https://www.hackingwithswift.com/articles/126/whats-new-in-swift-5-0)  
 [Result<T> 还是 Result<T, E: Error>](https://onevcat.com/2018/10/swift-result-error/)
-```
+
 
 ### 背景
 
