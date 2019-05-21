@@ -36,3 +36,12 @@ Extension 和 App 是两个分开的可执行文件，同时需要共享代码�
 创建完不急着编写代码，先做一些设置：
 
 1. 修改最低的系统要求，建议当然低一些好
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift.jpg)
+
+2. `mach -0 type` ，即选择动态库or静态库（甚至Object File）
+
+这里我选择默认的Dynamic Library即动态库
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift1.jpg)
+
