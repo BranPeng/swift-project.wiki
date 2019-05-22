@@ -166,7 +166,84 @@ clang: error: linker command failed with exit code 1 (use -v to see invocation)
 
 ![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift14.png)
 
-这时候再回来编译，发现Build Success。目的达到了 0-0！
+这时候再回来编译，发现Build Success。
+
+**如果有第三方类库引用，添加第三方库文件，有几个注意点：（没有第三方可以跳过这步）**
+
+a、第三方库依然使用Pods进行管理，添加方法同正常项目一样。
+
+b、引用的时候，我们需要添加 【use_frameworks!】来告诉pod 生成动态库文件Framework类型，这样做的好处是在正式项目用到本类库的时候，如果两者第三方库有引用冲突，可以根据冲突类库，对本类库引入的这些依赖库进行移除。
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift42.png)
+
+但有时第三方类库只有 .a 类型的，怎么办？
+
+解决：如果第三方库只有.a类型，就需要手动把库文件拷贝到项目，而不能通过pod添加，否则在往步骤1内的头文件添加import时会找不到文件，造成报错。
+
+此时项目结构如图：
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift43.png)
+
+* 红框1:自己的业务代码
+* 红框2:类库原有文件
+* 红框3:添加的资源文件
+* 红框4:引入的第三方，pod管理
+
+**PS：这里涉及到一个资源文件的问题，比如图片、视频、音频等的处理。**
+
+之前正常项目的做法可能是这样，
+
+1：直接用Assets.xcassets
+
+2：新建resources文件夹，存放图片
+
+但这里，需要注意一点：
+
+对于方法1，这样做是无效的，我们可以新建一个bundle文件，将图片移植过来。
+
+对于方法2，我们可以在本地，直接修改添加后缀.bundle实现
+
+然后另一个重点就是路径问题：
+
+由于类库的资源文件，当我们在正式项目使用时，查找的路径文件不是针对项目，而是针对类库的路径，所以我们这里引用的资源文件路径都要改变一下，而且类库里的其他xib、storyboard文件引用路径都需要更改一下。
+
+修改办法就是：在代码的引用处添加前缀。
+
+定义前缀：
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift44.png)
+
+如图：
+
+resourceRooturl是xib、storyboard文件前缀路径。
+
+resourceImagesRooturl是图片文件前缀路径。（需要添加一层/images.bundle/）
+
+这个路径怎么来的呢？
+
+Frameworks/XXXX.framework/     其中XXXX就是你建立的类库名称。
+
+如何引用呢：在代码引用的地方，这样改动
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift45.png)
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift46.png)
+
+`注意：这里我说的只是针对Framework包里使用图片的路径需要修改。如果外部项目需要使用包内的图片资源，暂未测试，理论上不需要修改。 `
+
+**暴露文件给外部使用**
+
+到这里基本就快完成了，那么我们打包的目的就是给外部使用，怎么暴露文件出来呢？
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift47.png)
+
+1、将我们要暴露的swift文件拖到Public内即可。
+
+2、将需要暴露的swift文件的访问权限申明为public属性。
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift48.png)
+
+两步缺一不可。
 
 ### 第四步：测试写好的Framework
 
