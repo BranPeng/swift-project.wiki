@@ -79,3 +79,5 @@ x86_64是针对x86架构的64位处理器。
 Release模式为发布模式，需要支持各种设备指令集，所以设置为NO
 
 ![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift4.jpg)
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift5.jpg)
