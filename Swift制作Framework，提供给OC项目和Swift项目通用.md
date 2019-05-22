@@ -111,3 +111,41 @@ Release模式为发布模式，需要支持各种设备指令集，所以设置�
 `build success` 并看到`Products` 下的 文件 `XPKit.framework` 由红变黑，说明制作成功，右键`show in finder`
 
 ![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift12.png)
+
+这就是我们的framework，只是里面啥都还没写- -。  
+好了，咱们抓紧写几句，饥渴难耐了吧，但是还是先跟着我来吧，弄明白了再去写自己的代码，少踩好多坑  
+创建一个`Manager`类继承自 `NSObject`  
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift13.png)
+
+写上这么个 func：
+```
+@objc public class XPManager: NSObject {
+    
+    @objc public func sayHello(){
+        print("XPKit-->: hello")
+    }
+    
+    public func sayWorld() {
+        print("XPKit-->: world")
+    }
+    
+    @objc func saySwift() {
+        print("XPKit-->: Swift")
+    }
+}
+```
+
+完毕， `command + B` ，报错了！来看看为啥：
+```
+ld: symbol dyld_stub_binder not found (normally in libSystem.dylib).  Needed to perform lazy binding to function __T0s23_ContiguousArrayStorageCMa for architecture i386
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+```
+
+这里提示我们少了一个系统库`libSystem.dylib`，我也不知道为啥，那我们就给加上呗，来到`PROJECT`->`Build Phases`->`Link Binary With Libraries`->`+ `加上`libSystem.tbd`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift14.png)
+
+这时候再回来编译，发现Build Success。目的达到了 0-0！
+
+### 第四步：测试写好的Framework
