@@ -68,9 +68,9 @@ x86_64是针对x86架构的64位处理器。
 
 以上所生成的framework均不包含armv7s, 在 Building Setting 中设置一下 Architectures，在原有基础上添加一行 armv7s ，如下:
 
-![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift2.jpg)
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift2.png)
 
 在原有基础上增加 armv7s
 
-![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift3.jpg)
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift3.png)
 
