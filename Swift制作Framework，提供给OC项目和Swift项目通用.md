@@ -78,4 +78,4 @@ x86_64是针对x86架构的64位处理器。
 当该选项设置成YES时，你连上一个armv7指令集的设备，就算你的Valid Architectures和Architectures都设置成armv7/armv7s/arm64，还是依然只会生成一个armv7指令集的二进制包
 Release模式为发布模式，需要支持各种设备指令集，所以设置为NO
 
-![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift4.png)
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift4.jpg)
