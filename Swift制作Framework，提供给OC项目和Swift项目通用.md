@@ -81,3 +81,9 @@ Release模式为发布模式，需要支持各种设备指令集，所以设置�
 ![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift4.jpg)
 
 ![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift5.jpg)
+
+5. **Valid Architectures** 设置的支持arm指令集。指令集的版本有：armv7/armv7s/arm64。
+假设**Architectures**设置的支持arm指令集版本只有：arm64时，这时Xcode只会生成一个arm64指令集的二进制包
+所以这里我们都不用改，都包含进来就好了
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift6.jpg)
