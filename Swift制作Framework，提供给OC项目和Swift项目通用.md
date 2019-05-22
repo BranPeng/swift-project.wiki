@@ -90,20 +90,24 @@ Release模式为发布模式，需要支持各种设备指令集，所以设置�
 
 6. **Dead Code Stripping**, 设置为 **NO** 关闭对代码中“dead”，“unreachable”代码过滤
 
-![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift7.jpg)
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift7.png)
 
 7. **Link With Standard Libraries** 设置为 **NO** 避免重复链接
 
-![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift8.jpg)
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift8.png)
 
 9. **Build 环境** 设置build环境为`release`环境下
 
-![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift9.jpg)
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift9.png)
 
-![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift10.jpg)
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift10.png)
 
 ### 第三步：编写代码
 
 在此之前，我们先`command+B` 看看是否成功
 
-![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift11.jpg)
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift11.png)
+
+`build success` 并看到`Products` 下的 文件 `XPKit.framework` 由红变黑，说明制作成功，右键`show in finder`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift12.png)
