@@ -381,3 +381,115 @@ cd /Users/midoo/Desktop/测试文件
 到此为止我们得到了我们想要的通用包，按照相同的方法，拖到工程中，引入到`Embedded Binaries`，可以调试了
 
 ![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift34.png)
+
+### 第六步：用Shell脚本创建通用包
+
+创建通用包用到的次数不多，上面的方法够用了，但是如果你还是觉得不方便、很繁琐。那你可以跟我这样做
+
+* 选择`XPKit` 工程点击左下角 `+`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift35.png)
+
+* 创建一个 `Aggregate`。去个名字，类似 `CommonBuilder`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift36.png)
+
+* 选中  `CommonBuilder` -> `Build Phases` -> 添加`New Run Script Phase`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift37.png)
+
+* 在编辑器内输入我们的脚本代码，请全部复制，黏贴，记得修改第二步引号内的内容为你的`framework name`
+
+```
+# Merge Script
+
+# 1
+# Set bash script to exit immediately if any commands fail.
+set -e
+
+# 2
+# Setup some constants for use later on.
+FRAMEWORK_NAME="Your framework name" 
+
+# 3
+# If remnants from a previous build exist, delete them.
+if [ -d "${SRCROOT}/build" ]; then
+rm -rf "${SRCROOT}/build"
+fi
+
+# 4
+# Build the framework for device and for simulator (using
+# all needed architectures).
+xcodebuild -target "${FRAMEWORK_NAME}" -configuration Release -arch arm64 -arch armv7 -arch armv7s only_active_arch=no defines_module=yes -sdk "iphoneos"
+xcodebuild -target "${FRAMEWORK_NAME}" -configuration Release -arch x86_64 -arch i386 only_active_arch=no defines_module=yes -sdk "iphonesimulator"
+
+# 5
+# Remove .framework file if exists on Desktop from previous run.
+if [ -d "${HOME}/Desktop/${FRAMEWORK_NAME}.framework" ]; then
+rm -rf "${HOME}/Desktop/${FRAMEWORK_NAME}.framework"
+fi
+
+# 6
+# Copy the device version of framework to Desktop.
+cp -r "${SRCROOT}/build/Release-iphoneos/${FRAMEWORK_NAME}.framework" "${HOME}/Desktop/${FRAMEWORK_NAME}.framework"
+
+# 7
+# Replace the framework executable within the framework with
+# a new version created by merging the device and simulator
+# frameworks' executables with lipo.
+lipo -create -output "${HOME}/Desktop/${FRAMEWORK_NAME}.framework/${FRAMEWORK_NAME}" "${SRCROOT}/build/Release-iphoneos/${FRAMEWORK_NAME}.framework/${FRAMEWORK_NAME}" "${SRCROOT}/build/Release-iphonesimulator/${FRAMEWORK_NAME}.framework/${FRAMEWORK_NAME}"
+
+# 8
+# Copy the Swift module mappings for the simulator into the
+# framework.  The device mappings already exist from step 6.
+cp -r "${SRCROOT}/build/Release-iphonesimulator/${FRAMEWORK_NAME}.framework/Modules/${FRAMEWORK_NAME}.swiftmodule/" "${HOME}/Desktop/${FRAMEWORK_NAME}.framework/Modules/${FRAMEWORK_NAME}.swiftmodule"
+
+# 9
+# Delete the most recent build.
+if [ -d "${SRCROOT}/build" ]; then
+rm -rf "${SRCROOT}/build"
+fi
+```
+
+如图：
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift38.png)
+
+* `scheme` 选择 `CommonBuilder`，任意模拟器，编译，报错了看看报了什么错
+```
+Command /bin/sh failed with exit code 65
+```
+
+你们以后看到这些不用慌，网上看，信息都在上面
+
+```
+=== BUILD TARGET XPKit OF PROJECT XPKit WITH CONFIGURATION Release ===
+
+Check dependencies
+No architectures to compile for (ARCHS=x86_64 i386, VALID_ARCHS=arm64 armv7 armv7s).
+
+** BUILD FAILED **
+
+```
+
+分析一下，这里都是我们提到过的指令集。 `VALID_ARCHS=arm64` `armv7` `armv7s` 这就是我们开始在 `Build Setting` ->`Valid Architectures` 中设置的内容，很明显，意思是脚本里，要制作包含 `x86_64` 和 `i386`的包，但是我们的`Valid Architectures` 中没有。
+那么解决问题就方便了，分别添加`x86_64` 和 `i386`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift39.png)
+
+编译成功~
+来到桌面我们发现`XPKit.framework`，已经静悄悄的在桌面上了，这就是我们的通用包
+
+## 总结一下
+
+好了，我们总结一下，本篇简单的介绍了一下
+
+1. 如何用`Swift`编写，`OC项目` 与 `Swift项目` 都能用的 `dynamic framework`
+2. 如何正确的调试我们的`framework`
+3. 如何制作通用的 `framework 包`
+```
+为了能让OC项目也能调用，你还记得 @objc 和 public 吗 ^_^
+```
+
+我们的 `framework` 如果需要导入其他第三方库，该怎么做 ->
+[Swift + framework 的制作(基于pod管理的workspace)](https://www.jianshu.com/p/c6eb6e4ebc35)
