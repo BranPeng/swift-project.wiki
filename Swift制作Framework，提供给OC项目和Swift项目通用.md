@@ -113,6 +113,26 @@ Release模式为发布模式，需要支持各种设备指令集，所以设置�
 ![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift12.png)
 
 这就是我们的framework，只是里面啥都还没写- -。  
+
+回头看项目结构，会看到默认生成的一个  xxx.h 和  Info.plist  文件(只看红框内)。
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift40.png)
+
+解释一下这两个文件：
+
+**1⃣️xxx.h 文件的作用是整个包对外提供的入口头文件，除了正常定义参数属性之外，还有**
+
+1、提供 Swift项目内引用的OC文件的import引用，注意，这里引用之前必须在Build Phrases的Headers内暴露到 Public，见步骤六
+
+2、提供 第三方文件的import引用，这里的第三方管理，我们依然选择使用Pods管理，下文会具体描述。
+
+以上两部完成后，举例效果图：
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift41.png)
+
+**2⃣️info.plist 文件的作用就如同正常项目的plist文件作用，用来定义或添加一些属性。**
+
+
 好了，咱们抓紧写几句，饥渴难耐了吧，但是还是先跟着我来吧，弄明白了再去写自己的代码，少踩好多坑  
 创建一个`Manager`类继承自 `NSObject`  
 
