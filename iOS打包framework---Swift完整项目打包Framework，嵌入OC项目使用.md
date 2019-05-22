@@ -261,4 +261,4 @@ load  storyboard 或xib  崩溃
 
 ## -----------------打包合并真机和模拟器-----------------
 
-[iOS打包Framework真机和模拟器兼容合并版本 - 详细攻略步骤](https://)
+[iOS打包Framework真机和模拟器兼容合并版本 - 详细攻略步骤](https://github.com/BranPeng/swift-project/wiki/iOS%E6%89%93%E5%8C%85Framework%E7%9C%9F%E6%9C%BA%E5%92%8C%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%85%BC%E5%AE%B9%E5%90%88%E5%B9%B6%E7%89%88%E6%9C%AC---%E8%AF%A6%E7%BB%86%E6%94%BB%E7%95%A5%E6%AD%A5%E9%AA%A4)
