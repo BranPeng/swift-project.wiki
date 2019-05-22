@@ -149,3 +149,235 @@ clang: error: linker command failed with exit code 1 (use -v to see invocation)
 这时候再回来编译，发现Build Success。目的达到了 0-0！
 
 ### 第四步：测试写好的Framework
+
+**1. 先来测试Swift项目调用swift的framework**
+
+先到`Products` 下的 `XPKit.framework` 右键 `show in finder`找到 `XPKit.framework`
+
+紧接着 `create` 一个 `swift` 工程`app single view app`，并将👆的`XPKit.framework`拖到工程中，记得勾选 `copy if needed`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift15.png)
+
+```
+import XPKit
+```
+
+然后 `command` + `左键` 进入，可以看到暴露出来能用的方法
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift16.png)
+
+这里我们能发现我们写了`public` 修饰的 都暴露出来供`app`调用
+```
+import UIKit
+import XPKit
+class ViewController: UIViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let manager = XPManager()
+        manager.sayHello()
+        manager.sayWorld()
+    }
+}
+```
+
+`command + R` Run一下发现报错了
+```
+dyld: Library not loaded: @rpath/XPKit.framework/XPKit
+  Referenced from: /Users/midoo/Library/Developer/CoreSimulator/Devices/8F8ADF9B-D5DD-45A1-B925-03BCBB11D9FF/data/Containers/Bundle/Application/C7D5F85A-DDC8-4BC7-964A-FDC4B5154C5A/SwiftInvokDemo.app/SwiftInvokDemo
+  Reason: image not found
+(lldb) 
+```
+
+这里因为我们制作的`framework`是 `dynamic library`动态的，所以我们到`Project`->`General`->滑到最下方
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift17.png)
+
+选中 `linked frameworks and libraries` 中的 `XPKit.framework` 点 -号 删除，再在上方 `Embedded Binaries` 点 `+号` 将 `XPKit.framework` 加回来，发现上下都有了，如：
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift18.png)
+
+这时候再`command + R` Run，就不报错了，并且成功打印：
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift19.png)
+
+**2. 再来测试Swift项目调用swift的framework**
+
+同理 `create` 一个 `OC` 的 app，拖进我们的 `XPKit.framework` 并在 `Project`->`General` -> `Embedded Binaries` 下添加进去
+这个时候就要导入`#import <XPKit/XPKit-Swift.h>` 而不是 `#import <XPKit/XPKit.h>`
+`#import <XPKit/XPKit-Swift.h>` 是 `OC` 项目导入 `Swift Framework ` 时自动产生的文件,  给我们展示可以用哪些接口
+`command + 左键` 点到这个文件里去可以看到
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift20.png)
+
+这时候我们就会发现，XPManager 我们的类暴露出来了，但是方法只有一个sayHello()
+
+所以敲黑板，划重点：
+```
+我们制作 swift framework 的时候，一定要注意可用性，因为难免会遇到让OC调用的时候。
+所以要在暴露在外给人家用的话，一定要写上修饰词 `@objc` 与 `public` 缺一不可
+```
+
+而我们的类，即 `Class` ，继承了 `NSObject` 那么即使不写 `@objc` , 也是OK的，但是`属性 与 func`一定要写
+
+可以做个测试，在framework工程中写：
+```
+public class XPTest: NSObject{
+    public func sayWorld() {
+        print("XPKit-->: world")
+    }
+    @objc public func sayHello(){
+        print("XPKit-->: hello")
+    }
+}
+```
+
+重新 `build` ， 注： (每次重新build才会更新framework)
+并删除 `OC-App` 下的 `framework` 。重新拖到项目中并添加到`Embedded Binaries` 下
+发现，`XPKit-Swift.h`下暴露的是这样的：
+```
+@interface XPTest : NSObject
+- (void)sayHello;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+```
+
+所以如果是 `Class` 继承了 `NSObject` 那么即使不写 `@objc` , 也是OK的，但是`属性 与 func`一定要写
+这里就是简单介绍，还有些细节你们可以慢慢测试
+
+### 第五步：创建可以直接调试的工程
+
+如果你都跟着步骤写了以后，会发现一直 Build， 一直拖，一直添加，太繁琐。所以咱们可以这样创建一个 workspace 将两个项目都包含进去
+
+1. 新建项目或者我们把原先的添加了的framework先丢掉，左上角 `File` -> `save as workspace`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift21.png)
+
+2. 关闭这个`.xcodeproj` 文件重新打开这个 `.xcworkspace`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift22.png)
+
+3. 将我们的 `XPKit` 项目 拖到 `workspace` 中，与 `Demo-App` 并行
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift23.png)
+
+这个时候就会发现，我们就有两个项目了可以分别 `build` 了
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift24.png)
+
+4. 到 Demo 中  工程文件 -> General ->embedded binaries 中将 XPKit 下的 .framework 加进来
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift25.png)
+
+5. 试一试，`scheme` 选择 `Demo`，`build` 一下是`success`，
+我们再来到我们的 `XPManager.h` ，添加几行代码（当测试）
+```
+public class XPHomeViewController: UIViewController{
+    @objc public let size = CGSize(width: 40, height: 40)
+    @objc public var point: CGPoint = CGPoint(x: 20, y: 20)
+    public var content: String?
+    @objc public var textColor: UIColor?
+    
+    public override func viewDidLoad() {
+        super.viewDidLoad()
+        self.view.backgroundColor = UIColor.red
+    }
+    @objc public func sayHello(){
+        print("XPKit-->: hello")
+    }
+    
+    public func sayWorld() {
+        print("XPKit-->: world")
+    }
+}
+```
+
+当然还是先build一下我们的XPKit，否则Demo里的framework不更新呐，再到OC项目中import并点进去看看。
+注：我这里试了几次总是没有自动补全，那就自己手写 import地址吧
+```
+#import <XPKit/XPKit-Swift.h>
+```
+
+点进去发现
+```
+@interface XPHomeViewController : UIViewController
+@property (nonatomic, readonly) CGSize size;
+@property (nonatomic) CGPoint point;
+@property (nonatomic, strong) UIColor * _Nullable textColor;
+- (void)viewDidLoad;
+- (void)sayHello;
+- (nonnull instancetype)initWithNibName:(NSString * _Nullable)nibNameOrNil bundle:(NSBundle * _Nullable)nibBundleOrNil OBJC_DESIGNATED_INITIALIZER;
+- (nullable instancetype)initWithCoder:(NSCoder * _Nonnull)aDecoder OBJC_DESIGNATED_INITIALIZER;
+@end
+
+
+SWIFT_CLASS("_TtC5XPKit9XPManager")
+@interface XPManager : NSObject
+- (void)sayHello;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+
+
+SWIFT_CLASS("_TtC5XPKit6XPTest")
+@interface XPTest : NSObject
+- (void)sayHello;
+- (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
+@end
+```
+
+哇，完美，并且，可以直接在项目里用。那么边写边测，还能设断点，完美~跟平时写`app`没两样,其实还差最后一步 >_<.
+当你调用并且运行，发现又报错了
+```
+dyld: Library not loaded: @rpath/libswiftCore.dylib
+  Referenced from: /Users/midoo/Library/Developer/Xcode/DerivedData/OCInvokDemo-fvmdsbbzuqqnjnbswwgpcidptord/Build/Products/Debug-iphonesimulator/XPKit.framework/XPKit
+  Reason: image not found
+```
+
+并且这次我们已经加到 `Embedded Binaries` 中了，原因是，如果我们在`OC项目`中引用`swift framework`，还需要到 `build setting` 中设置如下：
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift26.png)
+
+到此为止才是真正完美 ~
+
+### 第五步：创建通用包
+
+之前说过`iphone`指令集， 真机与模拟器是不同的，所以编译出来的包也是不通用的，现在我们要做通用的包提供别人使用。
+
+* 切换到`XPKit`, 选择任意一个模拟器`build`一下，
+* 再选择`Generic iOS Device` ,`build` 一下
+* `show in finder`，我们只看`release`包的，不要关闭`finder`
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift27.png)
+
+* 我们需要用到终端来创建通用包，打开我们的终端
+* 先 `cd` 到一个文件目录下，为了存放我们制作的包
+```
+cd /Users/midoo/Desktop/测试文件 
+```
+
+* 输入`lipo -create`空格以后，分别到 `release-iphoneos` 和 `release-iphonesimulator` 下的 `XPKit.framework` -> 选择`XPKit`二进制文件，拖动到 终端下
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift28.png)
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift29.png)
+
+紧接在后面写上 `-output` + `你的包名` ，回车
+注：我选择的文件夹下面有 `XPKit` 文件名，重复了 - -。创建失败...所以换了个文件夹
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift30.png)
+
+* OK，这个时候还没完，只是创建了一个通用的二进制文件，还得把其他东西给他加上，回到`release-iphoneos` 和 `release-iphonesimulator`，选择任意一个文件夹，整个复制出来
+* 并将制作好的二进制文件拖出来 替换掉
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift31.png)
+
+* 还没完！！！再到另一个文件夹，将指令集文件copy到这个，我们这个新的文件夹下
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift32.png)
+
+保证这些都包含在内，那么这个framework包才算制作完成
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift33.png)
+
+到此为止我们得到了我们想要的通用包，按照相同的方法，拖到工程中，引入到`Embedded Binaries`，可以调试了
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift34.png)
