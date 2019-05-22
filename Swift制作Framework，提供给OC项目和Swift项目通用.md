@@ -87,3 +87,23 @@ Release模式为发布模式，需要支持各种设备指令集，所以设置�
 所以这里我们都不用改，都包含进来就好了
 
 ![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift6.jpg)
+
+6. **Dead Code Stripping**, 设置为 **NO** 关闭对代码中“dead”，“unreachable”代码过滤
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift7.jpg)
+
+7. **Link With Standard Libraries** 设置为 **NO** 避免重复链接
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift8.jpg)
+
+9. **Build 环境** 设置build环境为`release`环境下
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift9.jpg)
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift10.jpg)
+
+### 第三步：编写代码
+
+在此之前，我们先`command+B` 看看是否成功
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift11.jpg)
