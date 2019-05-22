@@ -41,7 +41,36 @@ Extension 和 App 是两个分开的可执行文件，同时需要共享代码�
 
 2. `mach -0 type` ，即选择动态库or静态库（甚至Object File）
 
-这里我选择默认的Dynamic Library即动态库
+这里我选择默认的`Dynamic Library`即动态库
 
 ![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift1.jpg)
+
+3. **Architectures** 该编译选项指定了工程将被编译成支持哪些指令集，支持指令集是通过编译生成对应的二进制数据包实现的，如果支持的指令集数目有多个，就会编译出包含多个指令集代码的数据包，造成最终编译的包很大。
+那么指令集是什么呢：
+```
+**iPhone指令集**，苹果处理器支持两个不同的指令集：
+32位ARM指令集（armv6｜armv7｜armv7s）和
+64位ARM指令集（arm64），i386｜x86_64 是Mac处理器的指令集，
+i386是针对intel通用微处理器32架构的。
+x86_64是针对x86架构的64位处理器。
+当使用iOS模拟器的时候会遇到i386｜x86_64，iOS模拟器没有arm指令集。
+```
+
+所以我们看看我们需要什么指令集
+```
+1、debug环境下
+设备：arm64（测试机型有限: 6P、5、7 ）
+模拟器：iPhone7-Plus：x86_64、iPhone4s：i386
+2、release环境下
+设备：armv7、arm64
+模拟器：i386、x86_64
+```
+
+以上所生成的framework均不包含armv7s, 在 Building Setting 中设置一下 Architectures，在原有基础上添加一行 armv7s ，如下:
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift2.jpg)
+
+在原有基础上增加 armv7s
+
+![](https://github.com/BranPeng/swift-project/blob/master/frameworkswift3.jpg)
 
