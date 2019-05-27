@@ -129,7 +129,7 @@ struct Structure {
 **3.1、协议和协议扩展比基类有三个明显的优点：**
 
  * **1、类型可以遵守多个协议但是只有一个基类。** 这意味着类型可以随意遵守任何想要特性的协议，而不需要一个巨大的基类。
- * **2、不需要知道源码就可以使用协议扩展添加功能。**这意味着我们可以任意扩展协议，包括swift内置的协议，而不需要修改基类的源码。一般情况下我们会给特定的类而非类的层级（继承体系）添加扩展；但是如果必要，我们依然可以给基类添加扩展，使所有的子类继承添加的功能。使用协议，所有的属性、方法和构造函数都被定义在遵守协议的类型自身中。这让我们很容易地查看到所有东西是怎么被定义和初始化的。我们不需要在类的层级之间来回穿梭以查看所有东西是如何初始化的。忘记设置超类可能没有什么大问题，但是在更复杂的类型中，忘记合理地设置某个属性可能会导致意想不到的行为。
+ * **2、不需要知道源码就可以使用协议扩展添加功能。** 这意味着我们可以任意扩展协议，包括swift内置的协议，而不需要修改基类的源码。一般情况下我们会给特定的类而非类的层级（继承体系）添加扩展；但是如果必要，我们依然可以给基类添加扩展，使所有的子类继承添加的功能。使用协议，所有的属性、方法和构造函数都被定义在遵守协议的类型自身中。这让我们很容易地查看到所有东西是怎么被定义和初始化的。我们不需要在类的层级之间来回穿梭以查看所有东西是如何初始化的。忘记设置超类可能没有什么大问题，但是在更复杂的类型中，忘记合理地设置某个属性可能会导致意想不到的行为。
  * **3、协议可以被类、结构体和枚举遵守，而类层级约束为类类型。** 协议和协议扩展可以让我们在更合理的地方使用值类型。引用类型和值类型的一个主要的区别就是类型是如何传递的。当我们传递引用类型(class)的实例时，我们传递的对原实例的引用。这意味着所做的任何更改都会反射回原实例中。当我们传递值类型的实例时，我们传递的是对原实例的一份拷贝。这意味着所做的任何更改都不会反射回原实例中。使用值类型确保了我们总是得到一个唯一的实例因为我们传递了一份对原实例的拷贝而非对原实例的引用。因此，我们能相信没有代码中的其它部分会意外地修改我们的实例。这在多线程环境中尤其有用，其中不同的线程可以修改数据并创建意外地行为。
 
 **3.2、面向对象的特点**
@@ -144,3 +144,575 @@ struct Structure {
 
     高内聚、低耦合的系统结构
     ```
+ - 继承
+    ```
+    代码重用，继承关系，更符合人类思维
+    ```
+
+ - 多态
+    ```
+    接口重用，父类指针能够指向子类对象
+
+    当父类的引用指向子类对象时，就发生了向上转型，即把子类类型对象转成了父类类型。
+
+    向上转型的好处是隐藏了子类类型，提高了代码的扩展性。
+    ```
+
+多态的不足：
+
+    - 父类有部分public方法是子类不需要的，也不允许子类覆盖重写  
+    - 父类有一些方法是必须要子类去覆盖重写的，在父类的方法其实也是一个空方法  
+    - 父类的一些方法即便被子类覆盖重写，父类原方法还是要执行的  
+    - 父类的一些方法是可选覆盖重写的，一旦被覆盖重写，则以子类为准  
+
+较好的抽象类型应该：
+
+    - 更多地支持值类型，同时也支持引用类型  
+    - 更多地支持静态类型关联（编译期），同时也支持动态派发（runtime）  
+    - 结构不庞大不复杂  
+    - 模型可扩展  
+    - 不给模型强制添加数据  
+    - 不给模型增加初始化任务的负担  
+    - 清楚哪些方法该实现哪些方法不需实现  
+
+**3.3、OneV's Den提到的面向对象的三个困境：**
+
+1、动态派发的安全性（这应该是OC的困境，在Swift中Xcode是不可能让这种问题编译通过的）
+    ```
+    在Objective-C中下面这段代码编译是不会报警告和错误的
+    ```
+
+```
+NSObject *v1 = [NSObject new];
+NSString *v2 = [NSString new];
+NSNumber *v3 = [NSNumber new];
+NSArray *array = @[v1, v2, v3];
+for (id obj in array) {
+    [obj boolValue];
+}
+```
+
+    ```
+    在Objective-C中可以借助泛型检查这种潜在的问题，Xocde会提示警告
+    ```
+
+```
+@protocol SafeProtocol <NSObject>
+- (void)func;
+@end
+
+@interface SafeObj : NSObject<SafeProtocol>
+@end
+@implementation SafeObj
+- (void)func {
+    
+}
+@end
+
+@interface UnSafeObj : NSObject
+@end
+@implementation UnSafeObj
+@end
+```
+
+    ```
+    Objective-C在Xcode7中，可以使用带泛型的容器也可以解决这个问题，但是只是⚠️，程序运行期间仍可能由于此问题导致的崩溃
+    ```
+
+```
+SafeObj *v1 = [[SafeObj alloc] init];
+UnSafeObj *v2 = [[UnSafeObj alloc] init];
+// 由于v2没有实现协议SafeProtocol，所以此处Xcode会有警告
+// Object of type 'UnSafeObj *' is not compatible with array element type 'id<SafeProtocol>'
+NSArray<id<SafeProtocol>> *array = @[v1, v2];
+for (id obj in array) {
+    [obj func];
+}
+```
+
+```
+    使用swift，必须指定类型，否则不是⚠️，而是❌，所以swift在编译阶段就可以检查出问题
+```
+
+```
+// 直接报错，而不是警告
+// Cannot convert value of type 'String' to expected argument type 'NSNumber'
+var array: [NSNumber] = []
+array.append(1)
+array.append("a")
+```
+
+2、横切关注点
+
+我们很难在不同的继承体系中复用代码，用行话来讲就是横切关注点（`Cross-Cutting Concerns`）。比如下面的关注点`myMethod`，位于两条继承链 (`UIViewController` -> `ViewCotroller` 和 `UIViewController` -> `UITableViewController` -> `AnotherViewController`) 的横切面上。面向对象是一种不错的抽象方式，但是肯定不是最好的方式。它无法描述两个不同事物具有某个相同特性这一点。在这里，特性的组合要比继承更贴切事物的本质。
+
+```
+class ViewCotroller: UIViewController {   
+    func myMethod() {
+        
+    }
+}
+
+```
+
+```
+class AnotherViewController: UITableViewController {
+    func myMethod() {
+        
+    }
+}
+```
+
+在`面向对象编程`中，针对这种问题的几种解决方案：
+
+- 1、Copy & Paste
+
+```
+快速，但是这也是坏代码的开头。我们应该尽量避免这种做法。
+```
+
+- 2、引入 BaseViewController
+
+```
+看起来这是一个稍微靠谱的做法，但是如果不断这么做，会让所谓的 Base 很快变成垃圾堆。职责不明确，任何东西都能扔进 Base，你完全不知道哪些类走了 Base，而这个“超级类”对代码的影响也会不可预估。
+```
+
+- 3、依赖注入
+
+```
+通过外界传入一个带有 myMethod 的对象，用新的类型来提供这个功能。这是一个稍好的方式，但是引入额外的依赖关系，可能也是我们不太愿意看到的。
+```
+
+- 4、多继承
+
+```
+当然，Swift 是不支持多继承的。不过如果有多继承的话，我们确实可以从多个父类进行继承，并将 myMethod 添加到合适的地方。有一些语言选择了支持多继承 (比如 C++)，但是它会带来 OOP 中另一个著名的问题：菱形缺陷。
+```
+
+```
+在Swift的面向协议编程中，针对这种问题的解决方案（使用协议扩展添加默认实现）：
+```
+
+```
+protocol P {
+    func myMethod()
+}
+extension P {
+    func myMethod() {
+        doWork()
+    }
+}
+```
+
+```
+extension ViewController: P { }
+extension AnotherViewController: P { }
+
+viewController.myMethod()
+anotherViewController.myMethod()
+
+```
+
+3、菱形问题
+
+```
+多继承中，两个父类实现了相同的方法，子类无法确定继承哪个父类的此方法，由于多继承的拓扑结构是一个菱形，所以这个问题有被叫做菱形缺陷（Diamond Problem）。
+```
+
+上面的例子中，如果我们有多继承，那么 `ViewController` 和 `AnotherViewController` 的关系可能会是这样的：
+
+  ![](https://github.com/BranPeng/swift-project/blob/master/swift_oc2.png)
+
+如果`ViewController` 和`UITableViewController`都实现了`myMethod`方法，则在`AnotherViewController`中就会出现菱形缺陷问题。
+
+```
+我们应该着眼于写干净并安全的代码，干净的代码是非常易读和易理解的代码。
+```
+
+### 五、编程实践：基于protocol的链表实现
+
+```
+import UIKit
+
+protocol ChainListAble {
+    associatedtype T: Equatable
+    // 打印
+    var description: String{get}
+    // 数量
+    var count: Int{get}
+    
+    /// 插入
+    func insertToHead(node: Node<T>)
+    func insertToHead(value: T)
+    func insertToTail(node: Node<T>)
+    func insertToTail(value: T)
+    func insert(node: Node<T>, afterNode: Node<T>) -> Bool
+    func insert(value: T, afterNode: Node<T>) -> Bool
+    func insert(node: Node<T>, beforNode: Node<T>) -> Bool
+    func insert(value: T, beforNode: Node<T>) -> Bool
+    
+    /// 删除(默认第一个符合条件的)
+    @discardableResult func delete(node: Node<T>) -> Bool
+    @discardableResult func delete(value: T) -> Bool
+    @discardableResult func delete(index: Int) -> Bool
+    //func delete(fromIndex: Int, toIndex: Int) -> Bool
+    //func deleteAll()
+    
+    /// 查找(默认第一个符合条件的)
+    func find(value: T) -> Node<T>?
+    func find(index: Int) -> Node<T>?
+    
+    /// 判断结点是否在链表中
+    func isContain(node: Node<T>) -> Bool
+}
+
+/// [值类型不能在递归里调用](https://www.codetd.com/article/40263)，因此Node类型只能是class而不是struct
+// 有些时候你只能使用类而不能使用结构体，那就是递归里
+// struct报错：Value type 'Node' cannot have a stored property that recursively contains it
+class Node<T: Equatable> {
+    var value: T
+    var next: Node?
+    
+    /// 便利构造方法
+    ///
+    /// - Parameter value: value
+    convenience init(value: T) {
+        self.init(value: value, next: nil)
+    }
+    
+    /// 默认指定初始化方法
+    ///
+    /// - Parameters:
+    ///   - value: value
+    ///   - next: next
+    init(value: T, next: Node?) {
+        self.value = value
+    }
+    
+    // 销毁函数
+    deinit {
+        print("\(self.value) 释放")
+    }
+}
+
+extension Node {
+    /// 返回当前结点到链表尾的长度
+    var count: Int {
+        var idx: Int = 1
+        var node: Node? = self
+        while node?.value != nil {
+            node = node?.next
+            idx = idx + 1
+        }
+        return idx
+    }
+}
+
+class SingleChainList: ChainListAble {
+    typealias T = String
+    // 哨兵结点，不存储数据
+    private var dummy: Node = Node.init(value: "")
+}
+extension SingleChainList {
+    var description: String {
+        var description: String = ""
+        var tempNode = self.dummy
+        while let nextNode = tempNode.next {
+            description = description + " " + nextNode.value
+            tempNode = nextNode
+        }
+        return description
+    }
+    var count: Int {
+        var count: Int = 0
+        var tempNode = self.dummy
+        while let nextNode = tempNode.next {
+            count = count + 1
+            tempNode = nextNode
+        }
+        return count
+    }
+    
+    /// 在头部插入值
+    ///
+    /// - Parameter value: value
+    func insertToHead(value: T) {
+        let node: Node = Node.init(value: value)
+        self.insertToHead(node: node)
+    }
+    /// 在头部插入结点
+    ///
+    /// - Parameter node: node
+    func insertToHead(node: Node<T>) {
+        node.next = self.dummy.next
+        self.dummy.next = node
+    }
+    /// 在尾部插入值
+    ///
+    /// - Parameter value: value
+    func insertToTail(value: T) {
+        let node: Node = Node.init(value: value)
+        self.insertToTail(node: node)
+    }
+    /// 在尾部插入结点
+    ///
+    /// - Parameter node: node
+    func insertToTail(node: Node<T>) {
+        var tailNode: Node = self.dummy
+        while let nextNode = tailNode.next {
+            tailNode = nextNode
+        }
+        tailNode.next = node
+    }
+    /// 在指定结点的后面插入新value
+    ///
+    /// - Parameters:
+    ///   - value: 新值
+    ///   - afterNode: 指定结点
+    /// - Returns: true or false
+    func insert(value: T, afterNode: Node<T>) -> Bool {
+        let node: Node = Node.init(value: value)
+        return self.insert(node: node, afterNode: afterNode)
+    }
+    /// 在指定结点的后面插入新结点
+    ///
+    /// - Parameters:
+    ///   - value: 新结点
+    ///   - afterNode: 指定结点
+    /// - Returns: true or false
+    func insert(node: Node<T>, afterNode: Node<T>) -> Bool {
+        guard self.isContain(node: afterNode) else {
+            return false
+        }
+        node.next = afterNode.next
+        afterNode.next = node
+        return true
+    }
+    /// 在指定结点的前面插入新value(双向链表实现这种插入方式速度比单向链表快)
+    ///
+    /// - Parameters:
+    ///   - value: 新值
+    ///   - beforNode: 指定结点
+    /// - Returns: true or false
+    func insert(value: T, beforNode: Node<T>) -> Bool {
+        let node: Node = Node.init(value: value)
+        return self.insert(node: node, beforNode: beforNode)
+    }
+    /// 在指定结点的前面插入新结点(双向链表实现这种插入方式速度比单向链表快)
+    ///
+    /// - Parameters:
+    ///   - node: 新结点
+    ///   - beforNode: 指定结点
+    /// - Returns: true or false
+    func insert(node: Node<T>, beforNode: Node<T>) -> Bool {
+        var tempNode: Node = self.dummy
+        while let nextNode = tempNode.next {
+            if nextNode === beforNode {
+                node.next = beforNode
+                tempNode.next = node
+                return true
+            }
+            tempNode = nextNode
+        }
+        return false
+    }
+    /// 删除指定value的结点
+    ///
+    /// - Parameter value: value
+    /// - Returns: true or false
+    func delete(value: T) -> Bool {
+        var tempNode: Node = self.dummy
+        while let nextNode = tempNode.next {
+            // 此处判断 == 是否合理
+            if nextNode.value == value {
+                tempNode.next = nextNode.next
+                return true
+            }
+            tempNode = nextNode
+        }
+        return false
+    }
+    /// 删除指定的结点
+    ///
+    /// - Parameter node: node
+    /// - Returns: true or false
+    func delete(node: Node<T>) -> Bool {
+        var tempNode = self.dummy
+        while let nextNode = tempNode.next {
+            if nextNode === node {
+                tempNode.next = nextNode.next
+                return true
+            }
+            tempNode = nextNode
+        }
+        return false
+    }
+    /// 删除指定下标的结点
+    ///
+    /// - Parameter index: index
+    /// - Returns: true or false
+    func delete(index: Int) -> Bool {
+        var idx: Int = 0
+        var tempNode: Node = self.dummy
+        while let nextNode = tempNode.next {
+            if index == idx {
+                tempNode.next = nextNode.next
+                return true
+            }
+            tempNode = nextNode
+            idx = idx + 1
+        }
+        return false
+    }
+    
+    /// 查找指定值的node
+    ///
+    /// - Parameter value: value
+    /// - Returns: node
+    func find(value: T) -> Node<T>? {
+        var tempNode = self.dummy
+        while let nextNode = tempNode.next {
+            if nextNode.value == value {
+                return nextNode
+            }
+            tempNode = nextNode
+        }
+        return nil
+    }
+    /// 查找指定下标的结点
+    ///
+    /// - Parameter index: index
+    /// - Returns: node
+    func find(index: Int) -> Node<T>? {
+        var idx: Int = 0
+        var tempNode: Node = self.dummy
+        while let nextNode = tempNode.next {
+            if index == idx {
+                return nextNode
+            }
+            tempNode = nextNode
+            idx = idx + 1
+        }
+        return nil
+    }
+    /// 判断给定的链表是否在链表中
+    ///
+    /// - Parameter node: node
+    /// - Returns: true or false
+    func isContain(node: Node<T>) -> Bool {
+        var tempNode = self.dummy.next
+        while tempNode != nil {
+            if tempNode === node {
+                return true
+            }
+            tempNode = tempNode?.next
+        }
+        return false
+    }
+    /// 单向链表反转：方式一非递归实现
+    ///
+    /// - Parameter chainList: 源链表
+    /// - Returns: 反转后的链表
+    func reverseList() {
+        var prevNode: Node<String>? = self.dummy.next
+        var curNode: Node<String>? = prevNode?.next
+        var tempNode: Node<String>? = curNode?.next
+        prevNode?.next = nil
+        while curNode != nil {            
+            tempNode = curNode?.next
+            curNode?.next = prevNode
+            prevNode = curNode
+            curNode = tempNode
+        }
+        self.dummy.next = prevNode
+    }
+    /// 单向链表反转：方式二递归实现
+    ///
+    /// - Parameter chainList: 源链表
+    /// - Returns: 反转后的链表
+    func reverseListUseRecursion(head: Node<T>?, isFirst: Bool) {
+        var tHead = head
+        if isFirst {
+            tHead = self.dummy.next
+        }
+        guard let rHead = tHead else { return }
+        if rHead.next == nil {
+            self.dummy.next = rHead
+            return
+        }
+        else {
+            self.reverseListUseRecursion(head:rHead.next, isFirst: false)
+            rHead.next?.next = rHead
+            rHead.next = nil
+        }
+    }
+}
+
+class LinkedListVC: UIViewController {
+    var chainList: SingleChainList = SingleChainList.init()
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        // 初始化链表
+        for i in 0..<10 {
+            let node: Node = Node.init(value: String(i))
+            chainList.insertToTail(node: node)
+        }
+        // 查找结点
+        for i in 0..<12 {
+            if let find: Node = chainList.find(index: i) {
+                debugPrint("find = \(find.value)")
+            }
+            else {
+                debugPrint("not find idx = \(i)")
+            }
+        }
+        // 删除结点
+        if chainList.delete(index: 10) {
+            debugPrint("删除 index = \(index)成功")
+        }
+        else {
+            debugPrint("删除 index = \(index)失败")
+        }
+        // 打印结点value信息
+        debugPrint(chainList.description)
+        // 打印结点个数
+        debugPrint(chainList.count)
+        // 单向链表反转
+        chainList.reverseList()
+        // 打印结点value信息
+        debugPrint(chainList.description)
+        // 单向链表反转
+        chainList.reverseListUseRecursion(head: nil, isFirst: true)
+        // 打印结点value信息
+        debugPrint(chainList.description)
+    }
+}
+
+```
+
+### 参考博客
+
+[1、面向协议编程与 Cocoa 的邂逅 (上)](https://onevcat.com/2016/11/pop-cocoa-1/)
+
+[2、面向协议编程与 Cocoa 的邂逅 (下)](https://onevcat.com/2016/12/pop-cocoa-2/)
+
+[3、[译] Swift 面向协议编程入门](https://juejin.im/entry/589439622f301e00693567e5)
+
+[面向协议编程初探](https://zhihaozhang.github.io/2018/05/20/ProtocolOP/)
+
+[面向协议(POP)以面向对象(OOP)](https://chausson.github.io/2017/03/01/%E9%9D%A2%E5%90%91%E5%8D%8F%E8%AE%AE-POP-%E4%BB%A5%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1-OOP/)
+
+[面向对象编程和面向协议编程](https://blog.csdn.net/permike/article/details/72268533)
+
+[面向协议与面向对象的区别](https://blog.csdn.net/weixin_38485842/article/details/78777445)
+
+[面向协议编程的一些思考](https://juejin.im/post/5a9640c36fb9a06333155390)
+
+[iOS 面向协议方式封装空白页功能](https://juejin.im/post/5ac8a2f4f265da23870f1578)
+
+[iOS 面向协议封装全屏旋转功能](https://juejin.im/post/5b9cd4596fb9a05d09654244)
+
+[LXFProtocolTool](https://github.com/nbhhcty/LXFProtocolTool)
+
+[浅谈Swift和OC的区别](https://www.cnblogs.com/yajunLi/p/6862164.html)
+
