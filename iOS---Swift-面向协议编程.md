@@ -176,4 +176,4 @@ FirstTypeView和SecondTypeView改回继承于UIView
 
 2. 实现协议方法
 
-  协议中不允许定义类方法，需改为静态方法
+    **协议中不允许定义类方法，需改为静态方法**
