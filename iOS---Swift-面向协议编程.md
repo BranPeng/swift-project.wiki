@@ -120,7 +120,7 @@ extension FirstTypeView {
 }
 ```
 
-在外部只要调用FirstTypeView的loadFromNib方法就可以初始化一个View来使用了。好，现在又有一个类SecondTypeView，也是要求使用xib来初始化view。这时我们就会想，一样的加载xib的方法，那我们就把它抽取出来放到父类就可以了。这里的父类以BaseView.swift为例
+    在外部只要调用FirstTypeView的loadFromNib方法就可以初始化一个View来使用了。好，现在又有一个类SecondTypeView，也是要求使用xib来初始化view。这时我们就会想，一样的加载xib的方法，那我们就把它抽取出来放到父类就可以了。这里的父类以BaseView.swift为例
 父类的主要实现代码
 
 ```
@@ -131,7 +131,7 @@ extension BaseView {
 }
 ```
 
-那我们的FirstTypeView和SecondTypeView只需要直接继承于BaseView就可以了，在其它地方初始化view也很方便
+    那我们的FirstTypeView和SecondTypeView只需要直接继承于BaseView就可以了，在其它地方初始化view也很方便
 
 ```
 let firstView = FirstTypeView.loadFromNib()
@@ -141,7 +141,7 @@ let secondView = SecondTypeView.loadFromNib()
 view.addSubview(secondView)
 ```
 
-好，现在FirstTypeView里声明了一个属性name，SecondTypeView声明的属性为age，假如我们现在要使用各自对应的属性，这时是直接点不出来的，需要先进行强转
+    好，现在FirstTypeView里声明了一个属性name，SecondTypeView声明的属性为age，假如我们现在要使用各自对应的属性，这时是直接点不出来的，需要先进行强转
 
 ```
 let firstView = FirstTypeView.loadFromNib() as! FirstTypeView
@@ -153,7 +153,7 @@ secondView.age = 100
 view.addSubview(secondView)
 ```
 
-但是这样觉得不是很方便，还需要进行强转，我们能不能在BaseView里面搞定它呢？如果是Swift 2.x 的话是可以的
+    但是这样觉得不是很方便，还需要进行强转，我们能不能在BaseView里面搞定它呢？如果是Swift 2.x 的话是可以的
 
 ```
 extension BaseView {
@@ -163,7 +163,7 @@ extension BaseView {
 }
 ```
 
-但是现在Swift 3.0已经不支持这种写法了，会报错。这个时候如果使用面向协议的开发就很方便了。
+    但是现在Swift 3.0已经不支持这种写法了，会报错。这个时候如果使用面向协议的开发就很方便了。
 
 ### 面向协议开发
 
