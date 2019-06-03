@@ -4,7 +4,6 @@ OC无法做到面向协议开发，而Swift可以，
 ```
 
 ### 面向对象开发
-
 ---
 
 传统的面向对象开发思维方式是将类中实现的相似方法抽取出来，接着放入一个Base类，然后继承于Base类后各个类即可找拥有相同的方法，不用再一个个手动实现。
@@ -12,7 +11,6 @@ OC无法做到面向协议开发，而Swift可以，
 但是，如果现在又有一个Robot类，也需要拥有eat方法，而此时也将其继承于Animal的话显然是不合理的，于是我们就需要转换思维，面向协议开发~
 
 ### 面向协议开发
-
 ---
 
 面向协议开发的核心是：** 模块化（组件化） ** 我们先来回顾下协议的一般使用，新建一个Swift文件LXFProtocol.swift
@@ -71,4 +69,31 @@ dog.eat()
 ```
 
 至此，我们就可以通过面向协议的方式给类定制不同的功能，也就是模块化。可以发现Swift的面向协议编程跟c++的多继承很相似
+
+### 约束
+---
+
+现在的这个Eatable协议是可以被任意遵守的，如果我们有这么个需求，我们创建的协议只是被UIViewController遵守，那我们该怎么做呢？
+【当然，Eatable协议只能被UIViewController遵守很扯淡，这里只是举例，不要太在意咯~~】
+
+```
+在 extension 后面加上约束关键字【where】，
+并注明该协议只能被UIViewController这个类（包括子类）所遵守，
+而且此时我们还可以拿到遵守该协议的控制器的view
+```
+
+```
+//import Foundation
+import UIKit
+
+protocol Eatable {
+    
+}
+
+extension Eatable where Self : UIViewController {
+    func eat() {
+        view.backgroundColor = UIColor.red
+    }
+}
+```
 
