@@ -120,7 +120,7 @@ extension FirstTypeView {
 }
 ```
 
-  在外部只要调用FirstTypeView的loadFromNib方法就可以初始化一个View来使用了。好，现在又有一个类SecondTypeView，也是要求使用xib来初始化view。这时我们就会想，一样的加载xib的方法，那我们就把它抽取出来放到父类就可以了。这里的父类以BaseView.swift为例
+在外部只要调用FirstTypeView的loadFromNib方法就可以初始化一个View来使用了。好，现在又有一个类SecondTypeView，也是要求使用xib来初始化view。这时我们就会想，一样的加载xib的方法，那我们就把它抽取出来放到父类就可以了。这里的父类以BaseView.swift为例
 父类的主要实现代码
 
 ```
@@ -177,3 +177,28 @@ FirstTypeView和SecondTypeView改回继承于UIView
 2. 实现协议方法
 
     **协议中不允许定义类方法，需改为静态方法**
+```
+import UIKit
+
+protocol Nibloadable {
+    
+}
+
+extension Nibloadable {
+    static func loadFromNib() -> Self {
+        return Bundle.main.loadNibNamed("\(self)", owner: nil, options: nil)?.first as! Self
+    }
+}
+```
+
+3 遵守协议
+
+```
+class SecondTypeView: UIView, Nibloadable {
+    var age: Int = 10
+}
+```
+
+这样就可以了，而且你在调用loadFromNib方法时可以发现，类型是对应上的
+
+[Demo](https://github.com/LinXunFeng/LXFPOP)
