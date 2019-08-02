@@ -79,3 +79,5 @@ extension Collection {
     }
 }
 ```
+
+![](https://github.com/BranPeng/swift-project/blob/master/images/slice)
