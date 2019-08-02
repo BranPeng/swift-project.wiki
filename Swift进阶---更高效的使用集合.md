@@ -129,5 +129,10 @@ print(slice[0])
 对于上述例子，不要使用 slice[0] 来获取切片的第一个元素，因为我们的切片的索引只包含[2...5]，所以调用 slice[0] 会 crash。我们可以将它转为数组，再用 [0] 获取第一个元素：
 
 ```
-var subArr = Array(slice)print(subArr[0]) // 3
+var subArr = Array(slice)
+print(subArr[0]) // 3
 ```
+
+**Lazy Function**
+
+在我们对集合进行运算的时候，我们可能会写下面的代码：
