@@ -136,3 +136,127 @@ print(subArr[0]) // 3
 **Lazy Function**
 
 在我们对集合进行运算的时候，我们可能会写下面的代码：
+```
+let items = (1...4000).map { $0 * 2 }.filter { return $0 < 10 }
+print(items.first) // Optional(2)复制代码
+
+```
+
+虽然我们可能需要的只是 items 的第一个元素，但是代码还是会对集合的所有元素进行 map 和 filter 操作。
+
+那么，我们如何能只对想要的元素进行map 和 filter 操作呢？答案就是 lazy Function。我们可以将上面的代码改为下面的样子：
+```
+let items = (1...4000).lazy.map { $0 * 2 }.filter { return $0 < 10 }
+print(items.first) // Optional(2)复制代码
+```
+
+**什么时候使用**
+
+在进行链式运算的时候
+
+只需要结果中的一部分元素
+
+没有副作用
+
+**如何有效的避免集合 crash**
+
+**是否在改变集合**
+
+下面是改变集合发生 crash 的一个例子：
+```
+var array = ["A", "B", "C", "D", "E"]
+let index = array.firstIndex(of: "E")!
+array.remove(at: array.startIndex)
+print(array[index])
+```
+
+因为在执行 remove 操作后，数组的长度发生了变化，而 index 恰好是原数组的最后一个元素，所以会数组越界。
+
+我们可以通过下面这种方式，安全的使用集合：
+```
+var array = ["A", "B", "C", "D", "E"]
+array.remove(at: array.startIndex)
+if let index = array.firstIndex(of: "E") {print(array[index]) // E
+}
+```
+
+我们只要记住一点就可以避免上面的问题：要在改变集合之后在获取 index 来得到数据。
+
+**是否多线程访问集合**
+
+集合为了优化性能默认是单线程访问的，如果多条线程同时访问集合而又没有添加锁或者使用串行队列的话可能会发生出人意料的行为。
+```
+// thread 1
+var sleepingBeears = [String]()
+let queue = DispatchQueue.global()
+// thread 2
+queue.async {
+    sleepingBeears.append("Grandpa")
+}
+// thread 3
+queue.async {
+    sleepingBeears.append("Cub")
+}
+// thread 4print(sleepingBeears)复制代码
+```
+
+上面的代码会产生如下的结果：
+
+![](https://github.com/BranPeng/swift-project/blob/master/images/slice2)
+
+我们可以使用串行队列来避免上面的问题：
+```
+var sleepingBeears = [String]()
+let queue = DispatchQueue(label: "Bear-Cave")
+
+queue.async { sleepingBeears.append("Grandpa") }
+queue.async { sleepingBeears.append("Cub") }
+
+queue.async { print(sleepingBeears) }
+//["Grandpa", "Cub"]复制代码
+```
+
+所以，我们在多线程操作集合的时候，要注意适当的时候添加锁来确保集合的正确性。
+
+**尽量使用不可变集合**
+
+优点：
+
+可读性更高
+
+bug更少
+
+可以使用切片和lazy来进行可变集合的操作
+
+编译器性能更高
+
+在我们能提前预估使用集合的大概长度的时候，我们可以通过以下的方式来创建固定容量的结合：
+
+```
+// Array reserveCapacity(_:)
+var num = [Int]()
+num.reserveCapacity(120)for _ in 0...100 {
+    num.append(0)
+}
+
+//Set Set(minimumCapacity:)
+var set = Set(minimumCapacity: 10)
+
+//Dictionary Dictionary(minimumCapacity:)
+var dict = Dictionary(minimumCapacity: 10)
+```
+
+优点：如果你知道要添加到集合中多少个元素，使用此方法可以避免多次重新分配。
+
+**总结**
+
+我们应该尽可能的使用first来访问集合的第一个元素
+
+切片是对原集合的强引用，不要长时间使用它，可能会造成内存泄漏
+
+我们在进行大量的链式运算而且只获取结果的部分数据时，我们可以使用 lazy functions
+
+要在改变集合之后在获取 index 来得到数据
+
+在多线程操作集合的时候，要注意适当的时候添加锁来确保集合的正确性
+
